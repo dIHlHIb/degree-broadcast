@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite the research manuscript and its accompanying software."
+title: "Telephone broadcasting with a minimum degree guarantee"
+type: software
+authors:
+  - name: "dIHlHIb"
+version: "1.0.0"
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - telephone broadcasting
+  - minimum degree
+  - graph algorithms

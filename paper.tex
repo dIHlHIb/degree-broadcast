@@ -1,0 +1,134 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,geometry,xcolor}
+\geometry{margin=0.95in}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={dIHlHIb},pdftitle={Telephone broadcasting with a minimum degree guarantee}}
+\definecolor{ink}{RGB}{18,52,83}
+\newcommand{\heading}[1]{\par\medskip\noindent{\color{ink}\large\bfseries #1}\par\nobreak\smallskip}
+\newcommand{\tagline}[1]{{\small\textsf{#1}}\par}
+\newcommand{\lead}[1]{\noindent\textbf{#1}\quad}
+\newcommand{\refitem}[1]{\par\smallskip{\small #1\par}}
+\newcommand{\eqn}[1]{\[#1\]}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\raggedbottom
+\begin{document}
+\tagline{NETWORK ALGORITHMS \quad / \quad 26 DECEMBER 2026}
+{\color{ink}\Large\bfseries Telephone broadcasting with a minimum degree guarantee\par}
+\tagline{dIHlHIb}
+
+\lead{Abstract.} Harutyunyan, Harutyunyan and Khanlari conjectured an upper bound on telephone broadcast time in terms of order and minimum degree. We prove the inequality by a polynomial-time construction. A shortest path supplies callers for simultaneous local broadcasts. We count the vertices still available at each stage to pay for reaching the other starting points and informing the final receivers. The inequality, and the fact that its coefficient 3 cannot be lowered, have been proved in Lean 4. The polynomial running time is proved on paper only.
+
+\heading{1. Prior work and result}
+In the telephone model of [1], a single vertex $s$ has the message at time zero. The graph $G$ is finite, simple, connected and undirected. Each unit round is a matching of calls from informed vertices to uninformed neighbors. Receivers can call starting in the next round. Write $b(s,G)$ for the minimum number of rounds to inform everyone and $b(G)$ for its maximum over $s$. Logarithms are binary.
+
+Harutyunyan, Harutyunyan and Khanlari [1] prove an upper bound of $\lceil\log k\rceil+\lceil n/k\rceil-1$ under $k$-vertex-connectivity and $\lceil\log n\rceil+3$ for minimum degree at least $n/2$. Their manuscript poses a uniform bound as Conjecture 3 and notes that it is not known even with a larger constant in place of 3. An earlier proposal appears in Khanlari [4, p. 68]. Gu [2] reports a regularity-lemma proof of the fixed-density assertion corresponding to Conjecture 1, with additive cost depending on the density lower bound. The construction here gives an explicit bound even when the density tends to zero.
+
+\lead{Theorem 1.} Let $G$ be a connected simple undirected graph on $n\ge 2$ vertices with minimum degree $\delta$. From any specified source there is a polynomial-time construction of a broadcast in at most
+\eqn{\lfloor 3n/(\delta+1)\rfloor+\lceil\log\delta\rceil}
+rounds. Thus $b(G)$ satisfies Conjecture 3 of [1, manuscript dated 22 August 2024, p. 13]. The order restriction ensures $\delta\ge 1$, as required for the logarithm.
+
+The layered graphs of [1, 3] explain both terms. A message must travel nearly three hops per group of $\delta+1$ vertices and still inform a final group by doubling. Overlapping the local broadcasts lets the construction pay for doubling only once. Section 6 recalls why the coefficient 3 is necessary, and Section 7 describes the formal proof.
+
+\heading{2. An ordered decomposition}
+For $\delta=1$ or $2$, inform one child per round in parent-first order on a rooted spanning tree. This uses $n-1$ rounds and $\lfloor 3n/(\delta+1)\rfloor\ge n$. Henceforth $\delta\ge 3$. Put
+\eqn{D=\delta+1,\qquad m=\lfloor D/2\rfloor,\qquad p=D-m,\qquad L=\lceil\log m\rceil.}
+Then $p\ge m\ge 2$ and $L+1=\lceil\log\delta\rceil$, since $m=\lceil\delta/2\rceil$ and $m\le 2^j$ exactly when $\delta\le 2^{j+1}$ for integers $j\ge 0$.
+
+Take a breadth-first tree rooted at $s$. Let $h$ be its greatest depth and fix a root-to-leaf path of length $h$. Use the path vertices at depths $3i$ as centers $v_i$, with $0\le i<c=\lfloor h/3\rfloor+1$. Each edge changes depth by at most one. Consequently the closed neighborhoods of the centers are disjoint. In particular,
+\eqn{n\ge cD,\qquad h\le 3c-1.}
+Write $A_i$ for the open neighborhood of $v_i$. Remove only the centers to form $H$. Every vertex of $H$ has degree at least $D-2$ there, because it loses at most one neighbor.
+
+\lead{Ordering rule.} Start with all of $H$ live. Apply the following operations in order of priority until no vertex remains. Each operation appends its vertices to a list and removes them from the live set.
+
+\lead{Singleton.} If a live vertex has at most $m-2$ live neighbors, append it alone. At least $(D-2)-(m-2)=p$ of its neighbors in $H$ already precede it.
+
+\lead{Block.} Otherwise choose a root in the first $A_i$ still meeting the live set. Call this a local block of index $i$. If all these sets are exhausted, choose any live root and call the block external. Grow a broadcast on exactly $m$ live vertices starting at the root. Append these vertices together.
+
+To grow a block, double the informed set each round, stopping at $m$. Choose destinations one at a time for the callers informed before the round. At each choice the caller has at least $m-1$ live neighbors and at most $m-2$ of them have been selected for the block so far. This gives a schedule of length $L$. The live graph is held fixed until the block is complete.
+
+Write $k_i$ for the number of local blocks of index $i$ and $k$ for the number of external blocks. Initially $H$ contains $A_0$ and its minimum degree is at least $D-2>m-2$, so the first operation makes a block. Once a neighborhood is exhausted it stays empty. Thus local indices are nondecreasing and all local blocks precede all external ones.
+
+\heading{3. Scheduling the calls}
+Number base rounds starting at one and occasionally insert extra rounds. Only the breadth-first tree uses those extra rounds. We will charge them separately.
+
+\lead{Forwarding.} Keep the tree paths to the chosen depth-$h$ leaf and to every external root. In base round $t\le h$, the retained vertices at depth $t-1$ each call one retained child if they have any. Insert enough rounds immediately afterwards to finish all their remaining children in parallel. The number of inserted rounds is at most $k$. Indeed, at each depth the maximum excess of child count over one, clipped at zero, is at most the sum of those positive excesses. In a rooted tree their total is the number of leaves minus one, by summing child counts. There are at most $k+1$ leaves.
+
+\lead{Local and external broadcasts.} On the base clock, center $v_i$ calls its local roots in order, one per round starting at $3i+2$. Each such block uses the next $L$ base rounds after its root call. All external roots are ready by the end of forwarding, including the extra rounds after base round $h$. Assign them nominal time $h+1$ without a call and run their blocks in the next $L$ base rounds. Thus the completion time $F(B)$ of a block is its nominal root time plus $L$.
+
+\lead{Singleton batches.} Read just the singletons in list order. Group them from the end into batches of size $p$, allowing a short first batch. Execute the batches from the beginning. Each takes one base round, as early as possible strictly after both the preceding batch and every block preceding the last member of this batch. Blocks may occur between its members.
+
+For a batch of size $q\le p$, member $j$ (one-based) has at least $p-(j-1)$ earlier neighbors outside the batch in $H$. Assign callers in reverse order of $j$. At most $q-j$ of these candidates have been used, leaving at least $p+1-q\ge 1$. Each caller comes from the prefix before its own receiver. Thus it belongs to an earlier batch or a block preceding the last member. That block has finished even if it intervenes between members. Centers are excluded as batch callers.
+
+\lead{One matching before forwarding.} Each center calls at most one root in a base round. The blocks are disjoint and a root's own block starts strictly after its assigned time. At most one batch runs, and neither its senders nor its receivers belong to an active block. Thus the proposals other than forwarding already form a matching.
+
+\heading{4. Compatibility and completion time}
+\lead{Depth.} Assign each vertex in $H$ its nominal time of reception in the block or batch plan, even if forwarding reaches it earlier. This includes the assigned times for the roots. We claim a vertex with nominal time $t$ has depth at most $t-1$.
+
+Indeed, a local root has depth at most $3i+1$ and time at least $3i+2$. An external root has depth at most $h$ and time $h+1$. Every other nominal reception follows a call from a vertex in $H$ with strictly earlier nominal time. Induction gives depth at most $t-2$ for that caller, proving the claim along its edge. A center making a local call also has depth at most $t-2$.
+
+\lead{Execution.} Before base round $t$ all vertices with earlier nominal times and all retained tree vertices at depths below $t$ are informed. Initially this holds because the source is informed. In base round $t$ forwarding goes from depth $t-1$ to depth $t$. By the depth bounds the only possible overlap is a forwarding sender targeted by another proposal. That sender already knows the message.
+
+Delete all proposals to vertices informed at the start of the round. The remaining calls are a matching, all senders are informed and every intended recipient now knows the message. In each extra round only the forwarding parents call, each to at most one of its own children. Again skip informed recipients. This finishes the retained depth-$t$ vertices. External roots need no call at their nominal time because the tree has reached them. This proves the invariant for the next base round. Delete empty rounds, which change no informed set.
+
+\lead{Batch timing.}
+Let $r(B)$ count the singletons after block $B$ in the list. The completion time for all blocks and singletons on the base clock is at most
+\eqn{\max_B\bigl(F(B)+\lceil r(B)/p\rceil\bigr).}
+Indeed, each batch finishes one round after the maximum of the preceding finish (initially zero) and its block constraints. A block constrains a suffix of batches, exactly those whose last singleton comes after it. The suffix has length $\lceil r(B)/p\rceil$ because grouping began at the end. Expanding the recurrence adds that many rounds to $F(B)$ from the first such constraint. The initial zero contributes just the number of batches, dominated by the first block, which precedes every singleton. Blocks with no later singleton contribute their own finish. This also covers no batches.
+
+If there is an external block, its finish exceeds $h$. Otherwise include $h$ separately for forwarding, with no extra rounds. Then $h<3c\le 3n/D$.
+
+\heading{5. Bounding the finishing time}
+
+\lead{Local block.} Let its index be $i$. Put $x=n-iD$, so $x\ge D$. Just before the first block of this index all $i$ earlier neighborhoods have been exhausted. They account for at least $i(D-1)$ removed vertices in addition to the $c$ centers. The remaining vertices at that instant include every block of index $i$, every external block and every singleton after $B$. Since $c\ge i+1$,
+\eqn{m(k_i+k)+r(B)\le n-c-i(D-1)\le x-1.}
+Since $p\ge m$, we have $k_i+k+\lceil r(B)/p\rceil\le\lceil (x-1)/m\rceil$. Center $v_i$ finishes its root calls by $3i+1+k_i$. Including all inserted rounds gives
+\eqn{k+F(B)+\lceil r(B)/p\rceil\le 3i+1+L+\lceil(x-1)/m\rceil.}
+For $x\ge D$, write $a=\lceil(x-1)/m\rceil$. We have $3x\ge aD$ immediately if $a\le 3$. Otherwise $x\ge(a-1)m+2$ and $2m\ge D-1$ give
+\eqn{6x-2aD\ge(a-3)(D-3)+6\ge 0.}
+Thus $3i+a\le\lfloor 3n/D\rfloor$ as required.
+
+\lead{External block.} Write $y=n-cD$. When the first external block starts in the list, all center neighborhoods have been exhausted. Hence $mk+r(B)\le y$. Here
+\eqn{k+F(B)+\lceil r(B)/p\rceil\le h+1+L+\lceil y/m\rceil.}
+As $3m\ge D$, we have $y/m\le 3y/D$, so the ceiling is at most $1+\lfloor 3y/D\rfloor$. Substituting $h\le 3c-1$ gives the same bound $\lfloor 3n/D\rfloor+1+L$. This proves the time guarantee.
+
+\lead{Construction cost.} There are at most $n$ removals of blocks or singletons. The root and internal calls together number at most $n$, batch calls at most $n$, and the retained tree has at most $n-1$ edges. A search for a live minimum degree, a caller or a destination can use an adjacency matrix scan. Even tracing all paths separately, scanning all earlier blocks per batch and sorting the proposed calls by time uses only polynomial time.
+
+\heading{6. Example and limits}
+The graph in \texttt{example.json} has 13 vertices, source 0 and minimum degree 3. The chosen path is $0,1,4,5$. Centers 0 and 5 give four local blocks, in order $(1,2),(7,6),(4,3),(11,10)$. Block $(8,9)$ is external. Vertex 12 is a singleton. Forwarding uses an extra round at the source to reach 7 on the way to 8. With redundant calls removed, the schedule is
+\eqn{0\to1 \quad|\quad 0\to7 \quad|\quad 1\to4,\ 7\to8 \quad|\quad 4\to5,\ 1\to2 \quad|\quad 7\to6}
+\eqn{8\to9 \quad|\quad 4\to3,\ 5\to11 \quad|\quad 11\to10 \quad|\quad 3\to12.}
+Each bar or line break starts a new round. For instance, 4 first forwards to 5 and later calls 3 in its own block. The schedule takes nine rounds against the guarantee of eleven. The following four rounds from 0 meet the doubling lower bound.
+\eqn{0\to1 \quad|\quad 0\to7,\ 1\to4 \quad|\quad 0\to2,\ 1\to10,\ 4\to5,\ 7\to8}
+\eqn{7\to6,\ 8\to3,\ 10\to9,\ 5\to11,\ 4\to12.}
+
+\lead{Necessity of the coefficient.} Specialize the layered example of [1, pp. 12--13] and [3, p. 74]. Fix $\delta$ a power of two at least 8 and an integer $u\ge 2$. Use $u$ triples of consecutive clique layers of sizes $(1,a,1)$, with $a=\delta$ in the first and last triples and $a=\delta-1$ elsewhere. Join consecutive layers completely, with no other links. Then $n=uD+2$. The two ends have degree $\delta$ and all other vertices in each triple have degree $a+1$. Thus the minimum degree is $\delta$.
+
+From the first vertex, entry to the last triple requires at least $3u-3$ rounds. Only its first vertex can receive from outside, so subsequent growth inside is at most a doubling per round. Its $\delta+2$ vertices require at least $\lceil\log\delta\rceil+1$ more rounds. Since $D>6$, the lower bound is $\lfloor 3n/D\rfloor+\lceil\log\delta\rceil-2$. Letting $u$ grow with $\delta$ fixed rules out every smaller universal coefficient with the same logarithmic term, even allowing an additive constant.
+
+\lead{Limits.} This centralized algorithm uses the topology and source. We claim neither exact extremality nor the threshold in [1, Conjecture 2]. We make no priority claim.
+
+\heading{7. Formal proof}
+The directory \texttt{lean} contains a proof of the following statements in Lean 4.19.0 without further libraries. The definitions are in \texttt{Defs.lean}, the statements in \texttt{Main.lean}. Let $G$ be a connected simple graph on $n\ge2$ vertices with minimum degree $\delta$.
+\begin{itemize}
+\item From every originator there is a broadcast in at most $\lfloor 3n/(\delta+1)\rfloor+\lceil\log\delta\rceil$ rounds, and hence $b(G)$ is at most this number. Every round is a nonempty matching of calls from informed to uninformed neighbors.
+\item For $\delta=2^e\ge8$ and $u\ge2$ some connected graph on $n=u(\delta+1)+2$ vertices with minimum degree $\delta$ needs at least $\lfloor 3n/(\delta+1)\rfloor+\lceil\log\delta\rceil-2$ rounds from some originator. The proof uses the graph of Section 6.
+\item Let $0\le\alpha<3$ be rational. The case of real $\alpha<3$ follows. For every constant $C$ and every $\delta=2^e\ge8$ there is a connected graph with minimum degree $\delta$ and an originator that needs more than $\lfloor\alpha n/(\delta+1)\rfloor+\lceil\log\delta\rceil+C$ rounds.
+\end{itemize}
+The polynomial running time, the programs, the 13-vertex example and the comparison with earlier work are not covered.
+
+\lead{A shorter timing argument.} The formal proof uses the decomposition of Section 2 and the forwarding of Section 3, but replaces the batches and their recurrence by explicit times. Let $U$ be the set of live vertices just before a step of the ordering rule and $e$ the number of external blocks removed earlier. Put $\Phi=|U|+me$ and
+\eqn{t(\Phi)=\lfloor 3n/D\rfloor+L+1-\lfloor(\Phi-1)/m\rfloor.}
+A singleton removed at the value $\Phi$ receives the message in base round $t(\Phi)$. A local block removed at the value $\Phi$ finishes in base round $t(\Phi)$, so its root is called in round $t(\Phi)-L$. External blocks run as in Section 3. A singleton lowers $\Phi$ by one, a local block by $m$, and an external block leaves it unchanged. Hence the roots called by one center get distinct times, and at most $m\le p$ singletons share a round. Assign their callers in reverse order of removal. If $\Phi-1$ has remainder $\rho$ modulo $m$, at most $m-1-\rho$ earlier vertices are due in the same round or later and at most $\rho$ callers have been taken, so one of the $p\ge m$ earlier neighbors is free. The estimates of Section 5 give $t(\Phi)-L\ge3i+2$ for a local block of index $i$ and $h+1+L<t(\Phi)$ once an external block is removed. If there are $k$ external blocks in total, then $\Phi\ge mk$ throughout. So all times are at most $\lfloor 3n/D\rfloor+L+1-k$, which pays for the $k$ inserted rounds.
+
+\heading{References and review}
+\refitem{[1] A. Harutyunyan, H. A. Harutyunyan and A. Khanlari. \emph{Bounds on broadcast time in well-connected graphs}. Discrete Applied Mathematics 382 (2026), 83--90. DOI 10.1016/j.dam.2025.11.013. Numbering follows the 2024 manuscript linked in the README.}
+\refitem{[2] R. Gu. \emph{Broadcast time of dense graphs}. Discrete Mathematics 350 (2027), 115502. DOI 10.1016/j.disc.2026.115502. Result compared at indexed abstract level only.}
+\refitem{[3] P. Erd\H{o}s, J. Pach, R. Pollack and Z. Tuza. \emph{Radius, diameter, and minimum degree}. Journal of Combinatorial Theory, Series B 47 (1989), 73--79.}
+\refitem{[4] A. Khanlari. \emph{Broadcasting in highly connected graphs}. Master's thesis, Concordia University (2023), Conjecture 5.2.1.}
+\refitem{The proofs, programs and text were produced with heavy use of AI systems. Independent AI reviews re-derived the proofs. The Lean files were written by an AI system and compared with the paper by another AI session. No human expert or journal has reviewed this work.}
+\end{document}
